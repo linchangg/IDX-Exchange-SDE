@@ -2,9 +2,19 @@ const express = require('express');
 const pool = require('../database');
 
 const router = express.Router();
+const maxListingIdLength = 50;
 const allowedParameters = new Set([
 	'city', 'zipcode', 'minPrice', 'maxPrice', 'beds', 'baths', 'limit', 'offset'
 ]);
+
+router.param('id', (req, res, next, id) => {
+	if (!/^[A-Za-z0-9_-]+$/.test(id) || id.length > maxListingIdLength) {
+		return res.status(400).json({
+			error: `Listing ID must contain only letters, numbers, hyphens, or underscores and be at most ${maxListingIdLength} characters`
+		});
+	}
+	next();
+});
 
 function parseInteger(value, name, { min = 0, max = 2147483647 } = {}) {
 	if (typeof value !== 'string' || !/^\d+$/.test(value)) {
@@ -23,6 +33,46 @@ function parseText(value, name, maxLength) {
 	}
 	return value.trim();
 }
+
+router.get('/:id/openhouses', async (req, res) => {
+	const { id } = req.params;
+
+	try {
+		const [propertyRows] = await pool.query(
+			'SELECT L_ListingID FROM rets_property WHERE L_ListingID = ? LIMIT 1',
+			[id]
+		);
+		if (propertyRows.length === 0) {
+			return res.status(404).json({ error: `Property not found for listing ID ${id}` });
+		}
+
+		const [openHouseRows] = await pool.query(
+			`SELECT all_data
+			FROM rets_openhouse
+			WHERE L_ListingID = ?
+			ORDER BY OpenHouseDate ASC, OH_StartTime ASC`,
+			[id]
+		);
+		res.status(200).json(openHouseRows.map((row) => row.all_data));
+	} catch (_error) {
+		res.status(500).json({ error: 'Unable to fetch open houses' });
+	}
+});
+
+router.get('/:id', async (req, res) => {
+	try {
+		const [propertyRows] = await pool.query(
+			'SELECT * FROM rets_property WHERE L_ListingID = ? LIMIT 1',
+			[req.params.id]
+		);
+		if (propertyRows.length === 0) {
+			return res.status(404).json({ error: `Property not found for listing ID ${req.params.id}` });
+		}
+		res.status(200).json(propertyRows[0]);
+	} catch (_error) {
+		res.status(500).json({ error: 'Unable to fetch property' });
+	}
+});
 
 router.get('/', async (req, res) => {
 	let limit;
