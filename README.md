@@ -16,27 +16,30 @@ Browse, filter, and sort over 50,000 real estate properties with IDX!
 
 ## Tech Stack
 
-| Layer | Tool | Version |
-| --- | --- | --- |
-| Runtime | Node.js | 22.x (developed on 22.19.0) |
-| Package manager | npm | 10.x (10.9.3) |
-| Database | MySQL | 8.4 (developed against MySQL 8 in Docker) |
-| Backend | Express | 5.2.1 |
-| | mysql2 (promise pool) | 3.24.5 |
-| | cors | 2.8.6 |
-| | dotenv | 18.0.6 |
-| | nodemon (dev) | 1.14.10 |
-| | `node --test` (built-in test runner) | Node 22 |
-| Frontend | React / React DOM | 19.3.1 |
-| | React Router (`react-router-dom`) | 7.18.5 |
-| | Vite | 8.3.5 |
-| | @vitejs/plugin-react | 6.1.2 |
-| Frontend testing | Vitest | 5.1.2 |
-| | @vitest/coverage-v8 | 5.1.2 |
-| | Testing Library (react / user-event) | 16.3.3 / 14.6.8 |
-| | jsdom | 29.1.1 |
-| Linting | Oxlint | 1.89.0 |
-| External | Google Maps Embed API | — |
+<table>
+  <thead><tr><th>Layer</th><th>Tool</th><th>Version</th></tr></thead>
+  <tbody>
+    <tr><td><b>Runtime</b></td><td>Node.js</td><td>22.x (developed on 22.19.0)</td></tr>
+    <tr><td><b>Package manager</b></td><td>npm</td><td>10.x (10.9.3)</td></tr>
+    <tr><td><b>Database</b></td><td>MySQL</td><td>8.4 (developed against MySQL 8 in Docker)</td></tr>
+    <tr><td rowspan="6"><b>Backend</b></td><td>Express</td><td>5.2.1</td></tr>
+    <tr><td>mysql2 (promise pool)</td><td>3.24.5</td></tr>
+    <tr><td>cors</td><td>2.8.6</td></tr>
+    <tr><td>dotenv</td><td>18.0.6</td></tr>
+    <tr><td>nodemon (dev)</td><td>1.14.10</td></tr>
+    <tr><td><code>node --test</code> (built-in test runner)</td><td>Node 22</td></tr>
+    <tr><td rowspan="4"><b>Frontend</b></td><td>React / React DOM</td><td>19.3.1</td></tr>
+    <tr><td>React Router (<code>react-router-dom</code>)</td><td>7.18.5</td></tr>
+    <tr><td>Vite</td><td>8.3.5</td></tr>
+    <tr><td>@vitejs/plugin-react</td><td>6.1.2</td></tr>
+    <tr><td rowspan="4"><b>Frontend testing</b></td><td>Vitest</td><td>5.1.2</td></tr>
+    <tr><td>@vitest/coverage-v8</td><td>5.1.2</td></tr>
+    <tr><td>Testing Library (react / user-event)</td><td>16.3.3 / 14.6.8</td></tr>
+    <tr><td>jsdom</td><td>29.1.1</td></tr>
+    <tr><td><b>Linting</b></td><td>Oxlint</td><td>1.89.0</td></tr>
+    <tr><td><b>External</b></td><td>Google Maps Embed API</td><td>—</td></tr>
+  </tbody>
+</table>
 
 Versions are the ones currently installed (see each `package-lock.json`). Note: the original data dump was exported from MariaDB 10.2.44.
 
