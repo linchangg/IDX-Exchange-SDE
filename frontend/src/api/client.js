@@ -45,6 +45,8 @@ export async function fetchProperties({
   limit = 20,
   offset = 0,
   filters = {},
+  sortBy,
+  sortOrder,
   signal,
 } = {}) {
   const query = new URLSearchParams({ limit: String(limit), offset: String(offset) })
@@ -54,6 +56,8 @@ export async function fetchProperties({
     const normalizedValue = String(value).trim()
     if (normalizedValue) query.set(name, normalizedValue)
   }
+  if (sortBy) query.set('sortBy', sortBy)
+  if (sortBy && sortOrder) query.set('sortOrder', sortOrder)
 
   const data = await requestJson(`${propertiesUrl}?${query}`, { signal })
 

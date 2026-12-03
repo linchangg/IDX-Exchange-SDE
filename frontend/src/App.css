@@ -695,6 +695,23 @@
   margin-top: 20px;
 }
 
+.listing-sort {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: -12px 0 24px;
+}
+
+.listing-sort .filter-field {
+  width: min(100%, 220px);
+}
+
+.listing-sort select:disabled {
+  background: #f1f3f2;
+  color: #78847d;
+  cursor: not-allowed;
+}
+
 .filter-clear-button {
   min-height: 42px;
   padding: 0 16px;

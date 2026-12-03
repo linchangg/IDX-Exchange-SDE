@@ -9,6 +9,7 @@ import { firstPhotoUrl } from './utils/propertyUtils.js'
 import './App.css'
 
 const pageSize = 20
+const defaultSort = { sortBy: '', sortOrder: 'ASC' }
 
 export function ListingsPage() {
   const [properties, setProperties] = useState([])
@@ -17,6 +18,7 @@ export function ListingsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [activeFilters, setActiveFilters] = useState({})
+  const [sort, setSort] = useState(defaultSort)
   const [heroSlideIndex, setHeroSlideIndex] = useState(0)
   const [slideshowPaused, setSlideshowPaused] = useState(false)
   const requestController = useRef(null)
@@ -32,7 +34,7 @@ export function ListingsPage() {
 
   const totalPages = Math.ceil(total / pageSize)
 
-  const loadProperties = useCallback(async (filters, page = 1, preserveTotal = false) => {
+  const loadProperties = useCallback(async (filters, page = 1, preserveTotal = false, sorting = defaultSort) => {
     requestController.current?.abort()
     const controller = new AbortController()
     requestController.current = controller
@@ -50,6 +52,8 @@ export function ListingsPage() {
         limit: pageSize,
         offset: (page - 1) * pageSize,
         filters,
+        sortBy: sorting.sortBy,
+        sortOrder: sorting.sortOrder,
         signal: controller.signal,
       })
       if (sequence !== requestSequence.current) return
@@ -98,19 +102,30 @@ export function ListingsPage() {
   function searchProperties(filters) {
     setActiveFilters(filters)
     setCurrentPage(1)
-    loadProperties(filters)
+    setSort(defaultSort)
+    loadProperties(filters, 1, false, defaultSort)
   }
 
   function clearFilters() {
     setActiveFilters({})
     setCurrentPage(1)
-    loadProperties({})
+    setSort(defaultSort)
+    loadProperties({}, 1, false, defaultSort)
   }
 
   function changePage(page) {
     setCurrentPage(page)
-    loadProperties(activeFilters, page, true)
+    loadProperties(activeFilters, page, true, sort)
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function changeSort(name, value) {
+    const nextSort = name === 'sortBy' && !value
+      ? defaultSort
+      : { ...sort, [name]: value }
+    setSort(nextSort)
+    setCurrentPage(1)
+    loadProperties(activeFilters, 1, false, nextSort)
   }
 
   return (
@@ -166,6 +181,32 @@ export function ListingsPage() {
 
       <section className="listings-section" id="listings" aria-label="Property listings">
         <PropertyFilters onSearch={searchProperties} onClear={clearFilters} />
+        <div className="listing-sort">
+          <label className="filter-field">
+            <span>Sort by</span>
+            <select
+              onChange={(event) => changeSort('sortBy', event.target.value)}
+              value={sort.sortBy}
+            >
+              <option value="">Default order</option>
+              <option value="L_SystemPrice">Price</option>
+              <option value="OnMarketDate">Date listed</option>
+              <option value="LM_Int2_3">Square footage</option>
+              <option value="L_Keyword2">Bedrooms</option>
+            </select>
+          </label>
+          <label className="filter-field">
+            <span>Order</span>
+            <select
+              disabled={!sort.sortBy}
+              onChange={(event) => changeSort('sortOrder', event.target.value)}
+              value={sort.sortOrder}
+            >
+              <option value="ASC">Ascending</option>
+              <option value="DESC">Descending</option>
+            </select>
+          </label>
+        </div>
 
         {loading && (
           <p className="status-message" role="status" aria-live="polite">
@@ -180,7 +221,7 @@ export function ListingsPage() {
             <button
               className="action-button"
               type="button"
-              onClick={() => loadProperties(activeFilters, currentPage, true)}
+              onClick={() => loadProperties(activeFilters, currentPage, true, sort)}
             >
               Try again
             </button>

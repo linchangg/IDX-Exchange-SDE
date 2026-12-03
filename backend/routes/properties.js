@@ -4,8 +4,10 @@ const pool = require('../database');
 const router = express.Router();
 const maxListingIdLength = 50;
 const allowedParameters = new Set([
-	'city', 'zipcode', 'minPrice', 'maxPrice', 'beds', 'baths', 'limit', 'offset'
+	'city', 'zipcode', 'minPrice', 'maxPrice', 'beds', 'baths', 'limit', 'offset', 'sortBy', 'sortOrder'
 ]);
+const sortColumns = new Set(['L_SystemPrice', 'OnMarketDate', 'LM_Int2_3', 'L_Keyword2']);
+const sortOrders = new Set(['ASC', 'DESC']);
 
 router.param('id', (req, res, next, id) => {
 	if (!/^[A-Za-z0-9_-]+$/.test(id) || id.length > maxListingIdLength) {
@@ -78,6 +80,8 @@ router.get('/', async (req, res) => {
 	let limit;
 	let offset;
 	let filters;
+	let sortBy;
+	let sortOrder;
 	try {
 		for (const name of Object.keys(req.query)) {
 			if (!allowedParameters.has(name)) throw new Error(`Unknown query parameter: ${name}`);
@@ -85,6 +89,17 @@ router.get('/', async (req, res) => {
 
 		limit = req.query.limit === undefined ? 20 : parseInteger(req.query.limit, 'limit', { min: 1, max: 100 });
 		offset = req.query.offset === undefined ? 0 : parseInteger(req.query.offset, 'offset');
+		sortBy = req.query.sortBy;
+		sortOrder = req.query.sortOrder === undefined ? 'ASC' : req.query.sortOrder;
+		if (sortBy !== undefined && !sortColumns.has(sortBy)) {
+			throw new Error('sortBy must be one of L_SystemPrice, OnMarketDate, LM_Int2_3, or L_Keyword2');
+		}
+		if (!sortOrders.has(sortOrder)) {
+			throw new Error('sortOrder must be ASC or DESC');
+		}
+		if (sortBy === undefined && req.query.sortOrder !== undefined) {
+			throw new Error('sortOrder requires sortBy');
+		}
 		filters = [];
 
 		if (req.query.city !== undefined) {
@@ -122,11 +137,12 @@ router.get('/', async (req, res) => {
 
 	const where = filters.length ? ` WHERE ${filters.map(([clause]) => clause).join(' AND ')}` : '';
 	const filterValues = filters.map(([, value]) => value);
+	const orderBy = sortBy ? `${sortBy} ${sortOrder}, id ASC` : 'id ASC';
 
 	try {
 		const [countRows, resultRows] = await Promise.all([
 			pool.query(`SELECT COUNT(*) AS total FROM rets_property${where}`, filterValues),
-			pool.query(`SELECT * FROM rets_property${where} ORDER BY id LIMIT ? OFFSET ?`, [...filterValues, limit, offset])
+			pool.query(`SELECT * FROM rets_property${where} ORDER BY ${orderBy} LIMIT ? OFFSET ?`, [...filterValues, limit, offset])
 		]);
 		const total = countRows[0][0].total;
 		const results = resultRows[0];

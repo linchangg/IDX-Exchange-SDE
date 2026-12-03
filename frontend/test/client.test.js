@@ -56,6 +56,20 @@ test('fetchProperties sends combined non-empty filters', async () => {
   assert.equal(query.get('baths'), '2.5')
 })
 
+test('fetchProperties sends sorting parameters', async () => {
+  let requestedUrl
+  globalThis.fetch = async (url) => {
+    requestedUrl = url
+    return new Response(JSON.stringify({ total: 0, results: [] }), { status: 200 })
+  }
+
+  await fetchProperties({ sortBy: 'OnMarketDate', sortOrder: 'DESC' })
+
+  const query = new URL(requestedUrl, 'http://localhost').searchParams
+  assert.equal(query.get('sortBy'), 'OnMarketDate')
+  assert.equal(query.get('sortOrder'), 'DESC')
+})
+
 test('fetchProperties omits empty filter values', async () => {
   let requestedUrl
   globalThis.fetch = async (url) => {

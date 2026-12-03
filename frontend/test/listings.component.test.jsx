@@ -121,6 +121,36 @@ describe('ListingsPage filter requests', () => {
     )
   })
 
+  it('preserves sorting across pages and resets it when filters are applied', async () => {
+    fetchProperties.mockImplementation(({ offset }) =>
+      Promise.resolve(response(`page-${offset / 20 + 1}`, 45, 20)),
+    )
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+
+    const user = userEvent.setup()
+    renderListingsPage()
+    expect(await screen.findByText('Showing 1-20 of 45 properties')).toBeTruthy()
+
+    await user.selectOptions(screen.getByLabelText('Sort by'), 'L_SystemPrice')
+    await user.selectOptions(screen.getByLabelText('Order'), 'DESC')
+    expect(fetchProperties).toHaveBeenLastCalledWith(
+      expect.objectContaining({ sortBy: 'L_SystemPrice', sortOrder: 'DESC', offset: 0 }),
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Page 2' }))
+    expect(fetchProperties).toHaveBeenLastCalledWith(
+      expect.objectContaining({ sortBy: 'L_SystemPrice', sortOrder: 'DESC', offset: 20 }),
+    )
+
+    await user.type(screen.getByLabelText('City'), 'Seattle')
+    await user.click(screen.getByRole('button', { name: 'Search' }))
+    expect(fetchProperties).toHaveBeenLastCalledWith(
+      expect.objectContaining({ sortBy: '', sortOrder: 'ASC', offset: 0 }),
+    )
+    expect(screen.getByLabelText('Sort by').value).toBe('')
+    expect(screen.getByLabelText('Order').value).toBe('ASC')
+  })
+
   it('hides pagination when there is only one page of results', async () => {
     fetchProperties.mockResolvedValue(response('Only property', 1))
 
