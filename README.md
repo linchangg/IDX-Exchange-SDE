@@ -1,20 +1,20 @@
-# IDX Exchange
+# IDX Exchange 
 
-A real-estate IDX property search app. A React single-page app lets visitors browse, filter, and sort MLS listings, view photo galleries, maps, and open-house schedules. It is backed by an Express REST API reading from a MySQL database of RETS/MLS data.
+Browse, filter, and sort over 50,000 real estate properties with IDX! 
 
 ![IDX Exchange homepage](docs/homepage.png)
 
-## Contents
+## What's in this README
 
-- [Tech stack](#tech-stack)
-- [Project structure](#project-structure)
-- [Getting started](#getting-started)
-- [Environment variables](#environment-variables)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Environment Variables](#environment-variables)
 - [Scripts](#scripts)
-- [API reference](#api-reference)
-- [Database schema](#database-schema)
+- [API Reference](#api-reference)
+- [Database Schema](#database-schema)
 
-## Tech stack
+## Tech Stack
 
 | Layer | Tool | Version |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ A real-estate IDX property search app. A React single-page app lets visitors bro
 
 Versions are the ones currently installed (see each `package-lock.json`). Note: the original data dump was exported from MariaDB 10.2.44.
 
-## Project structure
+## Project Structure
 
 ```
 IDX/
@@ -54,25 +54,25 @@ IDX/
 │   ├── src/api/client.js    Fetch wrapper for the API
 │   ├── src/components/      Cards, filters, pagination, gallery, map
 │   ├── src/pages/           Property detail page
-│   └── test/                Vitest unit + component tests
-├── docs/homepage.png        README screenshot
-├── rets_property.sql        Data dump (git-ignored, ~660 MB)
-└── rets_openhouse.sql       Data dump (~27 MB)
+│   └── test/                Vitest unit and component tests
+├── docs/homepage.png        Homepage screenshot
+├── rets_property.sql        Properties stored in relational database
+└── rets_openhouse.sql       Open houses stored in relational database
 ```
 
-## Getting started
+## Getting Started
 
 ### 1. Prerequisites
 
 - Node.js 22+ and npm
-- A running MySQL 8 server (local install or Docker)
-- A Google Maps API key with the Maps Embed API enabled (optional; the property map is hidden without it)
+- Running MySQL 8 server
+- Google Maps API key with the Maps Embed API enabled (optiona)
 
 ### 2. Create the database and load the data
 
-The data dumps `rets_property.sql` and `rets_openhouse.sql` are not in git (`rets_property.sql` is git-ignored because of its size), so get them from a teammate and put them in the repo root.
+The data dumps `rets_property.sql` and `rets_openhouse.sql` are not in git.
 
-Start MySQL (skip if you already have one):
+Start MySQL if not running:
 
 ```bash
 docker run -d --name idx-mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=changeme -e MYSQL_DATABASE=idx mysql:8
@@ -118,7 +118,7 @@ Restrict the key in Google Cloud Console to the Maps Embed API and your allowed 
 
 ### 5. Install and run
 
-Open two terminals.
+Open two terminals:
 
 ```bash
 cd backend && npm install && npm run dev
@@ -153,7 +153,7 @@ curl http://localhost:5000/api/health
 
 Backend (`cd backend`):
 
-| Command | What it does |
+| Command | Function |
 | --- | --- |
 | `npm start` | Run the API with Node |
 | `npm run dev` | Run the API with nodemon (auto-restart) |
@@ -161,7 +161,7 @@ Backend (`cd backend`):
 
 Frontend (`cd frontend`):
 
-| Command | What it does |
+| Command | Function |
 | --- | --- |
 | `npm run dev` | Vite dev server on port 3000 |
 | `npm run build` | Production build to `frontend/dist` |
@@ -170,7 +170,7 @@ Frontend (`cd frontend`):
 | `npm test` | Run Vitest once |
 | `npm run test:coverage` | Run Vitest with V8 coverage |
 
-## API reference
+## API Reference
 
 Base URL (dev): `http://localhost:5000`. All responses are JSON. Errors have the shape `{ "error": "message" }`. There is no authentication. Each request is logged to stdout as one JSON line (method, URL, status, duration).
 
@@ -301,7 +301,7 @@ curl http://localhost:5000/api/properties/1190952876/openhouses
 | `404` | `{ "error": "Property not found for listing ID 999" }` |
 | `500` | `{ "error": "Unable to fetch open houses" }` |
 
-## Database schema
+## Database Schema
 
 Two tables hold the MLS data (originally exported from a MariaDB database named `boxgra5_cali`). Column names follow RETS field codes, so the key ones are listed below with their meaning. The `COMMENT` on each column in the dump gives the human-readable name.
 
