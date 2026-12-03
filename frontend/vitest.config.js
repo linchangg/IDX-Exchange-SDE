@@ -5,9 +5,15 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
-    include: ['test/**/*.component.test.jsx'],
+    include: ['test/**/*.test.{js,jsx}'],
     pool: 'vmThreads',
     maxWorkers: 1,
     testTimeout: 15000,
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html', 'lcov'],
+      include: ['src/**/*.{js,jsx}'],
+      exclude: ['src/main.jsx'],
+    },
   },
 })

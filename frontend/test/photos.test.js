@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { test } from 'node:test'
+import { test } from 'vitest'
 import { firstPhotoUrl } from '../src/utils/propertyUtils.js'
 
 test('firstPhotoUrl returns the first URL from a JSON photo array', () => {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { afterEach, test } from 'node:test'
+import { afterEach, test } from 'vitest'
 import {
   ApiError,
   fetchProperties,
@@ -26,7 +26,7 @@ test('fetchProperties returns results and sends pagination parameters', async ()
   const data = await fetchProperties({ limit: 1, offset: 0 })
   assert.equal(new URL(requestedUrl, 'http://localhost').pathname, '/api/properties')
   assert.equal(new URL(requestedUrl, 'http://localhost').searchParams.get('limit'), '1')
-  assert.deepEqual(data.results, [{ id: 7 }])
+  assert.equal(JSON.stringify(data.results), JSON.stringify([{ id: 7 }]))
 })
 
 test('fetchProperties sends combined non-empty filters', async () => {
